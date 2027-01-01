@@ -6,484 +6,687 @@
   <title>Ulasan Kaii Store — Nino Nakano Edition</title>
   <style>
     :root {
-      --bg: #180d14;
-      --glass: rgba(38, 18, 30, 0.78);
-      --border: rgba(255, 194, 214, 0.28);
-      --accent: #ff7aa2;
-      --accent-2: #ffc2d4;
-      --text: #fff5f8;
-      --muted: #e6b8c8;
+      --bg: #170d14;
+      --panel: rgba(45, 22, 36, 0.78);
+      --panel-2: rgba(65, 31, 52, 0.72);
+      --border: rgba(255, 182, 213, 0.24);
+      --text: #fff3f8;
+      --muted: #e5b8cc;
+      --accent: #ff7eb6;
+      --accent-2: #ff4f9a;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * { box-sizing: border-box; }
+
     body {
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
       color: var(--text);
-      background: radial-gradient(circle at top, #3b162a 0%, var(--bg) 72%);
-      padding: 14px 12px 60px;
-      overflow-x: hidden;
+      background: var(--bg);
+      min-height: 100vh;
     }
-    .bg-video {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -2;
+      overflow: hidden;
     }
-    .bg-video video {
-      width: 100%; height: 100%; object-fit: cover; opacity: 0.35;
+
+    .bg-layer video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.35;
     }
-    .app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; }
+
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background: radial-gradient(circle at top, rgba(255, 126, 182, 0.18), rgba(23, 13, 20, 0.92));
+    }
+
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+    }
+
     .card {
-      background: var(--glass);
+      background: var(--panel);
       backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 15px;
-      margin-bottom: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
-    .top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--accent-2); margin-bottom: 10px; }
-    .profile { display: flex; gap: 12px; align-items: center; }
-    .avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-2); }
-    .title { font-size: 18px; font-weight: 700; }
-    .sub { font-size: 12px; color: var(--muted); }
-    .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-    .btn {
-      border: 1px solid var(--border); background: rgba(255,122,162,0.2);
-      color: var(--text); padding: 8px 12px; border-radius: 12px;
-      font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none;
-    }
-    .btn-primary { background: linear-gradient(135deg, #ff6b9d, #ff9ebb); color: #210912; border: none; }
-    .btn.active { background: var(--accent); color: #210912; border: none; }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; text-align: center; }
-    .stat { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 8px; }
-    .num { font-size: 16px; font-weight: 700; }
-    .lbl { font-size: 11px; color: var(--muted); }
-    .input, .textarea, .select {
-      width: 100%; background: rgba(15,7,12,0.75); border: 1px solid var(--border);
-      color: var(--text); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 8px;
-    }
-    .textarea { min-height: 82px; resize: vertical; }
-    .stars-pick { display: flex; gap: 6px; margin-top: 8px; }
-    .star-btn {
-      flex: 1; padding: 8px 0; border-radius: 10px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.06); color: #ffd166; font-size: 15px; cursor: pointer;
-    }
-    .star-btn.active { background: rgba(255,122,162,0.35); border-color: var(--accent-2); }
 
-    .file-input-hidden { display: none; }
-    .file-dropzone {
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: none;
+      color: #fff;
+    }
+
+    .btn.is-following {
+      background: rgba(255, 126, 182, 0.22);
+      border-color: var(--accent);
+    }
+
+    .profile-row {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-top: 8px;
-      padding: 13px 14px;
-      border-radius: 16px;
-      border: 1.5px dashed rgba(255, 194, 214, 0.45);
-      background: linear-gradient(135deg, rgba(255, 107, 157, 0.14), rgba(255, 194, 214, 0.06));
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
     }
-    .file-dropzone:hover, .file-dropzone.dragover {
-      border-color: var(--accent);
-      background: linear-gradient(135deg, rgba(255, 107, 157, 0.26), rgba(255, 194, 214, 0.12));
+
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
     }
-    .file-dropzone:active { transform: scale(0.985); }
-    .file-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #ff6b9d, #ff9ebb);
-      color: #210912;
+
+    .profile-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stats {
       display: grid;
-      place-items: center;
-      font-size: 18px;
-      font-weight: 800;
-      flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(255, 107, 157, 0.3);
-    }
-    .file-meta { flex: 1; min-width: 0; }
-    .file-title { font-size: 13px; font-weight: 700; color: var(--text); }
-    .file-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .file-chip {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(255, 194, 214, 0.18);
-      color: var(--accent-2);
-      flex-shrink: 0;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
     }
 
-    .preview-box {
-      position: relative;
-      margin-top: 8px;
-      display: none;
-      border-radius: 14px;
-      overflow: hidden;
+    .stat {
+      background: var(--panel-2);
       border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
     }
-    .preview-box img { width: 100%; max-height: 190px; object-fit: cover; display: block; }
-    .preview-remove {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      border: none;
-      border-radius: 999px;
-      background: rgba(20, 8, 15, 0.85);
+
+    .stat strong {
+      display: block;
+      font-size: 18px;
+    }
+
+    .stat span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .field, textarea {
+      width: 100%;
+      background: rgba(20, 10, 16, 0.65);
+      border: 1px solid var(--border);
       color: var(--text);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .rating-row, .filter-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .filter-row {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .chip.active {
+      background: var(--accent-2);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .photo-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .rev-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .rev-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .rev-name { font-weight: 700; }
+    .rev-date { font-size: 12px; color: var(--muted); }
+    .rev-stars { color: #ffd166; }
+    .rev-msg { margin-top: 8px; white-space: pre-wrap; font-size: 14px; }
+    .rev-photo {
+      margin-top: 10px;
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 12px;
       cursor: pointer;
     }
 
-    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .review {
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,194,214,0.16);
-      border-radius: 14px; padding: 12px; margin-top: 10px;
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 16px;
+      font-size: 14px;
     }
-    .r-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
-    .r-stars { color: #ffd166; }
-    .r-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .r-text { font-size: 13px; margin-top: 6px; white-space: pre-wrap; }
-    .r-img { width: 100%; max-height: 210px; object-fit: cover; border-radius: 10px; margin-top: 8px; cursor: zoom-in; }
-    .note { font-size: 12px; color: var(--accent-2); margin-top: 8px; }
+
     .lightbox {
-      position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.92);
-      display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99;
     }
+
     .lightbox.open { display: flex; }
-    .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 12px; }
+    .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 14px; }
   </style>
 </head>
 <body>
-  <div class="bg-video">
+  <div class="bg-layer">
     <video src="bg-nino.mp4" autoplay loop muted playsinline></video>
   </div>
-  <audio id="bgSound" loop preload="auto">
-    <source src="bg-nino_1.mp3" type="audio/mpeg" />
-  </audio>
+  <div class="bg-overlay"></div>
+  <audio id="bgAudio" src="sound.mp3" loop preload="none"></audio>
 
-  <div class="app">
-    <div class="card">
-      <div class="top">
-        <span id="clockWib">Memuat WIB...</span>
-        <button class="btn active" id="sfxBtn" type="button">SFX: ON</button>
+  <main class="wrap">
+    <section class="card">
+      <div class="topbar">
+        <span id="wibClock">Memuat WIB...</span>
+        <button id="sfxToggle" class="btn" type="button">SFX: OFF</button>
       </div>
-      <div class="profile">
-        <img class="avatar" src="kaii.jpg" alt="Kaii Store" />
-        <div style="flex:1;">
-          <div class="title">Kaii Store</div>
-          <div class="sub">Ulasan &amp; Testimoni Real-Time</div>
-          <div class="actions">
-            <button class="btn btn-primary" id="followBtn" type="button">Ikuti</button>
+
+      <div class="profile-row">
+        <img class="avatar" src="IMG-20261102-WA0043.jpg" alt="Kaii Store" />
+        <div>
+          <div style="font-size:18px;font-weight:700;">Kaii Store</div>
+          <div style="font-size:13px;color:var(--muted);">Ulasan &amp; Testimoni Real-Time</div>
+          <div class="profile-actions">
+            <button id="followBtn" class="btn primary" type="button">Ikuti</button>
             <a class="btn" href="https://wa.me/6281316289415" target="_blank" rel="noopener">WhatsApp</a>
           </div>
         </div>
       </div>
+
       <div class="stats">
-        <div class="stat"><div class="num" id="stCount">0</div><div class="lbl">Ulasan</div></div>
-        <div class="stat"><div class="num" id="stAvg">0.0</div><div class="lbl">Rating</div></div>
-        <div class="stat"><div class="num" id="stFollow">0</div><div class="lbl">Pengikut</div></div>
+        <div class="stat"><strong id="statReviews">0</strong><span>Ulasan</span></div>
+        <div class="stat"><strong id="statRating">0.0</strong><span>Rating</span></div>
+        <div class="stat"><strong id="statFollowers">0</strong><span>Pengikut</span></div>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <h3 style="font-size:15px;">Kirim Ulasan</h3>
-      <form id="formReview">
-        <input class="input" id="inpName" type="text" placeholder="Nama kamu" required />
-        <div class="stars-pick" id="starsPick">
-          <button type="button" class="star-btn active" data-v="5">5★</button>
-          <button type="button" class="star-btn" data-v="4">4★</button>
-          <button type="button" class="star-btn" data-v="3">3★</button>
-          <button type="button" class="star-btn" data-v="2">2★</button>
-          <button type="button" class="star-btn" data-v="1">1★</button>
-        </div>
-        <textarea class="textarea" id="inpMsg" placeholder="Tulis ulasan transaksi..." required></textarea>
+    <section class="card">
+      <h2>Kirim Ulasan</h2>
+      <form id="reviewForm">
+        <input id="revName" class="field" type="text" placeholder="Nama kamu" required />
 
-        <input class="file-input-hidden" id="inpPhoto" type="file" accept="image/*" />
-        <label class="file-dropzone" id="fileDropzone" for="inpPhoto">
-          <div class="file-icon">📷</div>
-          <div class="file-meta">
-            <div class="file-title" id="fileTitle">Tambah Bukti Transaksi</div>
-            <div class="file-sub" id="fileSub">Tap untuk pilih foto dari galeri (JPG, PNG, WEBP)</div>
-          </div>
-          <span class="file-chip" id="fileChip">Pilih</span>
-        </label>
-
-        <div class="preview-box" id="previewBox">
-          <img id="previewImg" alt="Preview" />
-          <button class="preview-remove" id="removePhotoBtn" type="button">Hapus</button>
+        <div class="rating-row">
+          <button class="chip" type="button" data-rating="5">5★</button>
+          <button class="chip" type="button" data-rating="4">4★</button>
+          <button class="chip" type="button" data-rating="3">3★</button>
+          <button class="chip" type="button" data-rating="2">2★</button>
+          <button class="chip" type="button" data-rating="1">1★</button>
         </div>
 
-        <button class="btn btn-primary" style="width:100%;margin-top:10px;" type="submit" id="btnSubmit">Kirim Ulasan</button>
-        <div class="note" id="noteMsg"></div>
+        <textarea id="revMsg" rows="4" placeholder="Tulis pengalaman transaksi kamu..." required></textarea>
+
+        <div class="photo-box">
+          <span id="photoInfo">Belum ada foto dipilih</span>
+          <label class="btn" for="revPhoto" style="cursor:pointer;">Pilih Foto</label>
+          <input id="revPhoto" type="file" accept="image/*" hidden />
+        </div>
+
+        <button id="submitReviewBtn" class="btn primary" type="submit" style="width:100%;">Kirim Ulasan</button>
+        <div id="statusText" class="status"></div>
       </form>
-    </div>
+    </section>
 
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="font-size:15px;">Daftar Ulasan</h3>
-        <button class="btn" id="btnRefresh" type="button">Refresh</button>
+    <section class="card">
+      <div class="topbar">
+        <h2 style="margin:0;">Daftar Ulasan</h2>
+        <button id="refreshBtn" class="btn" type="button">Refresh</button>
       </div>
-      <div class="filters" id="filterBar">
-        <button class="btn active" data-f="all" type="button">Semua</button>
-        <button class="btn" data-f="5" type="button">5★</button>
-        <button class="btn" data-f="photo" type="button">Ada Foto</button>
+
+      <div class="filter-row">
+        <button class="chip active" type="button" data-filter="all">Semua</button>
+        <button class="chip" type="button" data-filter="5">5★</button>
+        <button class="chip" type="button" data-filter="photo">Ada Foto</button>
       </div>
-      <div id="listReviews"></div>
-    </div>
+
+      <div id="reviewsList"></div>
+    </section>
+  </main>
+
+  <div id="lightbox" class="lightbox">
+    <img id="lightboxImg" src="" alt="Preview" />
   </div>
 
-  <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="Zoom" /></div>
-
   <script>
-    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbw8J-ly-mrsTpT4OOmQ0rivvxnn3yq6KVT-CQCwgvx0dRxbn1JCTD65BMld_uL57VdvWA/exec';
-    const IMGBB_API_KEY = '8c1c8f360796b45bd1446ab25cbd08ae';
+    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwww9MJ7M3Zu6FipXm8B6JqMLqblGXfmRGRNAF0dCFgzMSETP_Rl6TbswzNdnJiMA--zw/exec';
+    const FOLLOWERS_STORAGE_KEY = 'kaii_store_followed_v1';
 
-    const FALLBACK_REVIEWS = [];
+    const state = {
+      reviews: [],
+      filter: 'all',
+      rating: 5,
+      photoDataUrl: '',
+      photoName: '',
+      photoSize: 0,
+      selectedGame: null,
+      followers: 0,
+      followed: false,
+      followBusy: false,
+      sfxEnabled: false,
+      calcExpr: ''
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function setStatus(text, isErr = false) {
+      const el = $('statusText');
+      if (!el) return;
+      el.textContent = text || '';
+      el.style.color = isErr ? '#ff9db8' : 'var(--muted)';
+    }
+
+    function getStoredFollowed() {
+      try {
+        return localStorage.getItem(FOLLOWERS_STORAGE_KEY) === '1';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function setStoredFollowed(val) {
+      try {
+        localStorage.setItem(FOLLOWERS_STORAGE_KEY, val ? '1' : '0');
+      } catch (_) {}
+    }
+
+    function renderFollowButton() {
+      const btn = $('followBtn');
+      if (!btn) return;
+      btn.textContent = state.followed ? 'Mengikuti' : 'Ikuti';
+      btn.classList.toggle('is-following', state.followed);
+      btn.disabled = state.followBusy;
+    }
+
+    function renderStats() {
+      const count = state.reviews.length;
+      const avg = count
+        ? (state.reviews.reduce((a, b) => a + (Number(b.rating) || 0), 0) / count).toFixed(1)
+        : '0.0';
+
+      if ($('statReviews')) $('statReviews').textContent = String(count);
+      if ($('statRating')) $('statRating').textContent = avg;
+      if ($('statFollowers')) $('statFollowers').textContent = String(Math.max(0, Number(state.followers) || 0));
+      renderFollowButton();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderReviews() {
+      const listEl = $('reviewsList');
+      if (!listEl) return;
+
+      let items = state.reviews.slice();
+      if (state.filter === '5') items = items.filter((r) => Number(r.rating) === 5);
+      if (state.filter === 'photo') items = items.filter((r) => Boolean(r.foto));
+
+      if (!items.length) {
+        listEl.innerHTML = '<div class="empty">Belum ada ulasan untuk filter ini.</div>';
+        return;
+      }
+
+      listEl.innerHTML = items.map((r) => {
+        const stars = '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)));
+        const fotoHtml = r.foto
+          ? `<img class="rev-photo" src="${escapeHtml(r.foto)}" alt="Foto ulasan" onclick="openLightbox('${escapeHtml(r.foto)}')" />`
+          : '';
+        return `
+          <article class="rev-card">
+            <div class="rev-top">
+              <div>
+                <div class="rev-name">${escapeHtml(r.nama || 'Anonim')}</div>
+                <div class="rev-date">${escapeHtml(r.tanggal || '')}</div>
+              </div>
+              <div class="rev-stars">${stars}</div>
+            </div>
+            <div class="rev-msg">${escapeHtml(r.pesan || '')}</div>
+            ${fotoHtml}
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function fetchBackendState() {
+      const url = `${SHEET_API_URL}?action=all&t=${Date.now()}`;
+      const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data && data.ok === false) throw new Error(data.error || 'Gagal memuat data');
+
+      if (Array.isArray(data.reviews)) {
+        state.reviews = data.reviews;
+      }
+      if (typeof data.followers !== 'undefined') {
+        state.followers = Math.max(0, Number(data.followers) || 0);
+      }
+      renderStats();
+      renderReviews();
+    }
+
+    async function postToBackend(payload) {
+      const res = await fetch(SHEET_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data && data.ok === false) throw new Error(data.error || 'Permintaan gagal');
+      return data;
+    }
+
+    async function toggleFollow() {
+      if (state.followBusy) return;
+      state.followBusy = true;
+      renderFollowButton();
+
+      const nextFollowed = !state.followed;
+      const delta = nextFollowed ? 1 : -1;
+      const prevFollowers = state.followers;
+
+      state.followed = nextFollowed;
+      state.followers = Math.max(0, state.followers + delta);
+      setStoredFollowed(nextFollowed);
+      renderStats();
+
+      try {
+        const data = await postToBackend({
+          action: nextFollowed ? 'follow' : 'unfollow',
+          key: 'kaii',
+          delta
+        });
+        if (data && typeof data.followers !== 'undefined') {
+          state.followers = Math.max(0, Number(data.followers) || 0);
+          renderStats();
+        }
+        setStatus(nextFollowed ? 'Mengikuti Kaii Store.' : 'Berhenti mengikuti.');
+      } catch (err) {
+        state.followed = !nextFollowed;
+        state.followers = prevFollowers;
+        setStoredFollowed(state.followed);
+        renderStats();
+        setStatus(err && err.message ? err.message : 'Failed to fetch', true);
+      } finally {
+        state.followBusy = false;
+        renderFollowButton();
+      }
+    }
+
+    function setRating(val) {
+      state.rating = val;
+      document.querySelectorAll('[data-rating]').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.rating) === val);
+      });
+    }
+
+    function handlePhotoChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 900;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          state.photoDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          state.photoName = file.name;
+          state.photoSize = Math.round(state.photoDataUrl.length * 0.75);
+
+          if ($('photoInfo')) {
+            $('photoInfo').textContent = `${file.name} • ${Math.round(state.photoSize / 1024)} KB • Siap diunggah`;
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitReview(ev) {
+      ev.preventDefault();
+      const nama = ($('revName')?.value || '').trim();
+      const pesan = ($('revMsg')?.value || '').trim();
+      if (!nama || !pesan) {
+        setStatus('Nama dan ulasan wajib diisi.', true);
+        return;
+      }
+
+      const submitBtn = $('submitReviewBtn');
+      if (submitBtn) submitBtn.disabled = true;
+      setStatus('Mengirim ulasan...');
+
+      const payload = {
+        action: 'review',
+        id: `rev_${Date.now()}`,
+        nama,
+        rating: state.rating,
+        pesan,
+        foto: state.photoDataUrl || '',
+        tanggal: new Date().toISOString(),
+        status: 'approved'
+      };
+
+      try {
+        await postToBackend(payload);
+        state.reviews.unshift(payload);
+        renderStats();
+        renderReviews();
+
+        if ($('revName')) $('revName').value = '';
+        if ($('revMsg')) $('revMsg').value = '';
+        if ($('revPhoto')) $('revPhoto').value = '';
+        state.photoDataUrl = '';
+        state.photoName = '';
+        state.photoSize = 0;
+        if ($('photoInfo')) $('photoInfo').textContent = 'Belum ada foto dipilih';
+
+        setStatus('Ulasan berhasil dikirim.');
+      } catch (err) {
+        setStatus(err && err.message ? err.message : 'Failed to fetch', true);
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    function openLightbox(src) {
+      const lb = $('lightbox');
+      const img = $('lightboxImg');
+      if (!lb || !img) return;
+      img.src = src;
+      lb.classList.add('open');
+    }
+
+    function closeLightbox() {
+      const lb = $('lightbox');
+      if (lb) lb.classList.remove('open');
+    }
+
+    function startClock() {
+      const tick = () => {
+        const el = $('wibClock');
+        if (!el) return;
+        const now = new Date();
+        const formatted = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        }).format(now).replace(/\./g, ':');
+        el.textContent = `${formatted} WIB`;
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function initSfx() {
+      const audio = $('bgAudio');
+      const btn = $('sfxToggle');
+      if (!btn) return;
+
+      const sync = () => {
+        btn.textContent = state.sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+      };
+      sync();
+
+      btn.addEventListener('click', async () => {
+        state.sfxEnabled = !state.sfxEnabled;
+        sync();
+        if (!audio) return;
+        try {
+          if (state.sfxEnabled) {
+            await audio.play();
+          } else {
+            audio.pause();
+          }
+        } catch (_) {}
+      });
+    }
+
+    function initTabs() {
+      document.querySelectorAll('[data-tab]').forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => {
+          const target = tabBtn.dataset.tab;
+          document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b === tabBtn));
+          document.querySelectorAll('[data-panel]').forEach((p) => {
+            p.classList.toggle('active', p.dataset.panel === target);
+          });
+        });
+      });
+    }
+
+    function initFilters() {
+      document.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          document.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+          renderReviews();
+        });
+      });
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
-      const clockEl = document.getElementById('clockWib');
-      const tick = () => {
-        clockEl.textContent = new Intl.DateTimeFormat('id-ID', {
-          timeZone: 'Asia/Jakarta', weekday: 'short', day: '2-digit', month: 'short',
-          hour: '2-digit', minute: '2-digit', second: '2-digit'
-        }).format(new Date()) + ' WIB';
-      };
-      tick(); setInterval(tick, 1000);
+      state.followed = getStoredFollowed();
+      startClock();
+      initSfx();
+      initTabs();
+      initFilters();
+      setRating(5);
+      renderStats();
+      renderReviews();
 
-      // SFX ON default: coba langsung putar saat masuk, lalu otomatis putar saat pencet fitur apa pun jika sempat tertahan browser
-      const audio = document.getElementById('bgSound');
-      const sfxBtn = document.getElementById('sfxBtn');
-      audio.loop = true;
+      if ($('followBtn')) $('followBtn').addEventListener('click', toggleFollow);
+      if ($('revPhoto')) $('revPhoto').addEventListener('change', handlePhotoChange);
+      if ($('reviewForm')) $('reviewForm').addEventListener('submit', submitReview);
+      if ($('refreshBtn')) $('refreshBtn').addEventListener('click', () => fetchBackendState().catch((e) => setStatus(e.message, true)));
+      if ($('lightbox')) $('lightbox').addEventListener('click', closeLightbox);
 
-      let sfxEnabled = true;
-
-      const syncSfxBtn = () => {
-        sfxBtn.textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
-        sfxBtn.classList.toggle('active', sfxEnabled);
-      };
-
-      const ensurePlay = async () => {
-        if (!sfxEnabled) return;
-        if (audio.paused) {
-          try {
-            await audio.play();
-          } catch (_) {
-            // Akan dicoba lagi saat interaksi/fitur berikutnya
-          }
-        }
-      };
-
-      const stopMusic = () => {
-        audio.pause();
-        audio.currentTime = 0;
-      };
-
-      syncSfxBtn();
-      ensurePlay();
-
-      // Setiap pencet fitur apa pun (selain tombol SFX sendiri) akan memutar musik jika belum jalan, tanpa mengulang posisi lagu
-      document.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('#sfxBtn')) return;
-        ensurePlay();
-      }, { passive: true });
-
-      sfxBtn.addEventListener('click', async () => {
-        if (!sfxEnabled) {
-          sfxEnabled = true;
-          syncSfxBtn();
-          await ensurePlay();
-        } else {
-          sfxEnabled = false;
-          audio.pause();
-          syncSfxBtn();
-        }
+      document.querySelectorAll('[data-rating]').forEach((btn) => {
+        btn.addEventListener('click', () => setRating(Number(btn.dataset.rating)));
       });
 
-      window.addEventListener('pagehide', stopMusic);
-      window.addEventListener('beforeunload', stopMusic);
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-          audio.pause();
-        } else if (sfxEnabled) {
-          ensurePlay();
-        }
+      fetchBackendState().catch((err) => {
+        setStatus(err && err.message ? err.message : 'Gagal sinkron awal', true);
       });
-
-      const followBtn = document.getElementById('followBtn');
-      const stFollow = document.getElementById('stFollow');
-      let following = localStorage.getItem('kaii_follow') === '1';
-      let followers = Number(localStorage.getItem('kaii_followers') || 0);
-      const renderFollow = () => { stFollow.textContent = followers; followBtn.textContent = following ? 'Mengikuti' : 'Ikuti'; };
-      renderFollow();
-      followBtn.addEventListener('click', () => {
-        following = !following;
-        followers = Math.max(0, followers + (following ? 1 : -1));
-        localStorage.setItem('kaii_follow', following ? '1' : '0');
-        localStorage.setItem('kaii_followers', String(followers));
-        renderFollow();
-      });
-
-      let ratingVal = 5;
-      document.getElementById('starsPick').addEventListener('click', (e) => {
-        const b = e.target.closest('.star-btn');
-        if (!b) return;
-        ratingVal = Number(b.dataset.v) || 5;
-        document.querySelectorAll('.star-btn').forEach(x => x.classList.toggle('active', Number(x.dataset.v) === ratingVal));
-      });
-
-      const inpPhoto = document.getElementById('inpPhoto');
-      const fileDropzone = document.getElementById('fileDropzone');
-      const fileTitle = document.getElementById('fileTitle');
-      const fileSub = document.getElementById('fileSub');
-      const fileChip = document.getElementById('fileChip');
-      const previewBox = document.getElementById('previewBox');
-      const previewImg = document.getElementById('previewImg');
-      const removePhotoBtn = document.getElementById('removePhotoBtn');
-
-      const resetFilePicker = () => {
-        inpPhoto.value = '';
-        previewBox.style.display = 'none';
-        previewImg.removeAttribute('src');
-        fileTitle.textContent = 'Tambah Bukti Transaksi';
-        fileSub.textContent = 'Tap untuk pilih foto dari galeri (JPG, PNG, WEBP)';
-        fileChip.textContent = 'Pilih';
-      };
-
-      const applySelectedFile = (f) => {
-        if (!f) { resetFilePicker(); return; }
-        const sizeKb = (f.size / 1024).toFixed(0);
-        previewImg.src = URL.createObjectURL(f);
-        previewBox.style.display = 'block';
-        fileTitle.textContent = f.name;
-        fileSub.textContent = `${sizeKb} KB • Siap diunggah`;
-        fileChip.textContent = 'Ganti';
-      };
-
-      inpPhoto.addEventListener('change', () => applySelectedFile(inpPhoto.files && inpPhoto.files[0]));
-      removePhotoBtn.addEventListener('click', resetFilePicker);
-
-      ['dragenter', 'dragover'].forEach(ev => {
-        fileDropzone.addEventListener(ev, (e) => {
-          e.preventDefault();
-          fileDropzone.classList.add('dragover');
-        });
-      });
-      ['dragleave', 'drop'].forEach(ev => {
-        fileDropzone.addEventListener(ev, (e) => {
-          e.preventDefault();
-          fileDropzone.classList.remove('dragover');
-        });
-      });
-      fileDropzone.addEventListener('drop', (e) => {
-        const dt = e.dataTransfer;
-        if (!dt || !dt.files || !dt.files[0]) return;
-        inpPhoto.files = dt.files;
-        applySelectedFile(dt.files[0]);
-      });
-
-      const lb = document.getElementById('lightbox');
-      const lbImg = document.getElementById('lightboxImg');
-      lb.addEventListener('click', () => lb.classList.remove('open'));
-      window.__zoom = (src) => { lbImg.src = src; lb.classList.add('open'); };
-
-      const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-      let allReviews = [];
-      let filterMode = 'all';
-
-      const renderList = () => {
-        document.getElementById('stCount').textContent = allReviews.length;
-        const avg = allReviews.length ? (allReviews.reduce((a, b) => a + (Number(b.rating) || 5), 0) / allReviews.length).toFixed(1) : '0.0';
-        document.getElementById('stAvg').textContent = avg;
-
-        const rows = allReviews.filter(r => {
-          if (filterMode === '5') return Number(r.rating) === 5;
-          if (filterMode === 'photo') return Boolean(r.photo);
-          return true;
-        });
-
-        document.getElementById('listReviews').innerHTML = rows.length ? rows.map(r => {
-          const n = Math.min(5, Math.max(1, Number(r.rating) || 5));
-          return `<div class="review">
-            <div class="r-top"><span>${esc(r.name)}</span><span class="r-stars">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span></div>
-            <div class="r-date">${esc(r.date || '')}</div>
-            <div class="r-text">${esc(r.text)}</div>
-            ${r.photo ? `<img class="r-img" src="${esc(r.photo)}" onclick="window.__zoom('${esc(r.photo)}')" alt="Bukti" />` : ''}
-          </div>`;
-        }).join('') : '<div class="note">Tidak ada ulasan untuk filter ini.</div>';
-      };
-
-      const noteMsg = document.getElementById('noteMsg');
-      const loadReviews = async () => {
-        noteMsg.textContent = 'Memuat ulasan...';
-        try {
-          const res = await fetch(SHEET_API_URL, { cache: 'no-store' });
-          const data = await res.json();
-          allReviews = Array.isArray(data) ? data : FALLBACK_REVIEWS;
-          noteMsg.textContent = '';
-        } catch (_) {
-          allReviews = FALLBACK_REVIEWS;
-          noteMsg.textContent = 'Menampilkan contoh lokal (cek koneksi/CORS Sheets).';
-        }
-        renderList();
-      };
-
-      document.getElementById('filterBar').addEventListener('click', (e) => {
-        const b = e.target.closest('button[data-f]');
-        if (!b) return;
-        filterMode = b.dataset.f;
-        document.querySelectorAll('#filterBar button').forEach(x => x.classList.toggle('active', x === b));
-        renderList();
-      });
-
-      document.getElementById('formReview').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const btn = document.getElementById('btnSubmit');
-        btn.disabled = true;
-        noteMsg.textContent = 'Mengirim...';
-        try {
-          let photoUrl = '';
-          const file = inpPhoto.files && inpPhoto.files[0];
-          if (file) {
-            if (!IMGBB_API_KEY || IMGBB_API_KEY.startsWith('TEMPEL_')) throw new Error('Isi IMGBB_API_KEY dulu.');
-            const fd = new FormData();
-            fd.append('image', file);
-            const up = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY)}`, { method: 'POST', body: fd });
-            const uj = await up.json();
-            if (!uj.success) throw new Error('Upload foto ImgBB gagal.');
-            photoUrl = uj.data.display_url || uj.data.url || '';
-          }
-          await fetch(SHEET_API_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              name: document.getElementById('inpName').value.trim(),
-              rating: ratingVal,
-              text: document.getElementById('inpMsg').value.trim(),
-              photo: photoUrl
-            })
-          });
-          e.target.reset();
-          resetFilePicker();
-          noteMsg.textContent = 'Terkirim! Menunggu masuk ke Sheet1...';
-          setTimeout(loadReviews, 1500);
-        } catch (err) {
-          noteMsg.textContent = err.message || 'Gagal mengirim.';
-        } finally {
-          btn.disabled = false;
-        }
-      });
-
-      document.getElementById('btnRefresh').addEventListener('click', loadReviews);
-      loadReviews();
     });
   </script>
 </body>
