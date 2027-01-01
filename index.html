@@ -67,8 +67,82 @@
       background: rgba(255,255,255,0.06); color: #ffd166; font-size: 15px; cursor: pointer;
     }
     .star-btn.active { background: rgba(255,122,162,0.35); border-color: var(--accent-2); }
-    .preview-box { margin-top: 8px; display: none; }
-    .preview-box img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; }
+
+    /* Custom File Picker */
+    .file-input-hidden { display: none; }
+    .file-dropzone {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1.5px dashed rgba(255, 194, 214, 0.45);
+      background: linear-gradient(135deg, rgba(255, 107, 157, 0.14), rgba(255, 194, 214, 0.06));
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .file-dropzone:hover, .file-dropzone.dragover {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(255, 107, 157, 0.26), rgba(255, 194, 214, 0.12));
+    }
+    .file-dropzone:active { transform: scale(0.985); }
+    .file-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #ff6b9d, #ff9ebb);
+      color: #210912;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(255, 107, 157, 0.3);
+    }
+    .file-meta { flex: 1; min-width: 0; }
+    .file-title { font-size: 13px; font-weight: 700; color: var(--text); }
+    .file-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 194, 214, 0.18);
+      color: var(--accent-2);
+      flex-shrink: 0;
+    }
+
+    .preview-box {
+      position: relative;
+      margin-top: 8px;
+      display: none;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .preview-box img { width: 100%; max-height: 190px; object-fit: cover; display: block; }
+    .preview-remove {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      border: none;
+      border-radius: 999px;
+      background: rgba(20, 8, 15, 0.85);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
     .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .review {
       background: rgba(255,255,255,0.06); border: 1px solid rgba(255,194,214,0.16);
@@ -98,7 +172,7 @@
     <div class="card">
       <div class="top">
         <span id="clockWib">Memuat WIB...</span>
-        <button class="btn" id="sfxBtn" type="button">SFX: OFF</button>
+        <button class="btn" id="sfxBtn" type="button">SFX: ON</button>
       </div>
       <div class="profile">
         <img class="avatar" src="kaii.jpg" alt="Kaii Store" />
@@ -130,8 +204,22 @@
           <button type="button" class="star-btn" data-v="1">1★</button>
         </div>
         <textarea class="textarea" id="inpMsg" placeholder="Tulis ulasan transaksi..." required></textarea>
-        <input class="input" id="inpPhoto" type="file" accept="image/*" />
-        <div class="preview-box" id="previewBox"><img id="previewImg" alt="Preview" /></div>
+
+        <input class="file-input-hidden" id="inpPhoto" type="file" accept="image/*" />
+        <label class="file-dropzone" id="fileDropzone" for="inpPhoto">
+          <div class="file-icon">📷</div>
+          <div class="file-meta">
+            <div class="file-title" id="fileTitle">Tambah Bukti Transaksi</div>
+            <div class="file-sub" id="fileSub">Tap untuk pilih foto dari galeri (JPG, PNG, WEBP)</div>
+          </div>
+          <span class="file-chip" id="fileChip">Pilih</span>
+        </label>
+
+        <div class="preview-box" id="previewBox">
+          <img id="previewImg" alt="Preview" />
+          <button class="preview-remove" id="removePhotoBtn" type="button">Hapus</button>
+        </div>
+
         <button class="btn btn-primary" style="width:100%;margin-top:10px;" type="submit" id="btnSubmit">Kirim Ulasan</button>
         <div class="note" id="noteMsg"></div>
       </form>
@@ -169,7 +257,7 @@
       };
       tick(); setInterval(tick, 1000);
 
-      // SFX / Musik background (bg-nino_1.mp3)
+      // SFX / Musik background (bg-nino_1.mp3) — langsung coba berputar saat masuk web
       const audio = document.getElementById('bgSound');
       const sfxBtn = document.getElementById('sfxBtn');
       audio.loop = true;
@@ -181,11 +269,14 @@
       };
 
       const startMusic = async () => {
-        if (userMuted || !audio.paused) return;
+        if (userMuted || !audio.paused) {
+          updateSfxUI();
+          return;
+        }
         try {
           await audio.play();
         } catch (_) {
-          // Menunggu interaksi pertama jika browser memblokir autoplay
+          // Browser mobile dapat menahan autoplay sampai interaksi pertama
         }
         updateSfxUI();
       };
@@ -196,10 +287,8 @@
         updateSfxUI();
       };
 
-      // Coba putar otomatis saat web dibuka
       startMusic();
 
-      // Jika autoplay diblokir browser, putar pada klik/sentuhan pertama (tidak mengulang jika sudah berputar)
       const unlockOnFirstInteract = (e) => {
         if (e.target === sfxBtn) return;
         if (!userMuted && audio.paused) {
@@ -208,7 +297,6 @@
       };
       document.addEventListener('pointerdown', unlockOnFirstInteract, { once: true });
 
-      // Tombol SFX ON/OFF manual
       sfxBtn.addEventListener('click', async () => {
         if (audio.paused || userMuted) {
           userMuted = false;
@@ -225,13 +313,14 @@
         updateSfxUI();
       });
 
-      // Hentikan lagu saat menutup/keluar dari halaman
       window.addEventListener('pagehide', stopMusic);
       window.addEventListener('beforeunload', stopMusic);
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           audio.pause();
           updateSfxUI();
+        } else if (!userMuted) {
+          startMusic();
         }
       });
 
@@ -258,13 +347,53 @@
       });
 
       const inpPhoto = document.getElementById('inpPhoto');
+      const fileDropzone = document.getElementById('fileDropzone');
+      const fileTitle = document.getElementById('fileTitle');
+      const fileSub = document.getElementById('fileSub');
+      const fileChip = document.getElementById('fileChip');
       const previewBox = document.getElementById('previewBox');
       const previewImg = document.getElementById('previewImg');
-      inpPhoto.addEventListener('change', () => {
-        const f = inpPhoto.files && inpPhoto.files[0];
-        if (!f) { previewBox.style.display = 'none'; return; }
+      const removePhotoBtn = document.getElementById('removePhotoBtn');
+
+      const resetFilePicker = () => {
+        inpPhoto.value = '';
+        previewBox.style.display = 'none';
+        previewImg.removeAttribute('src');
+        fileTitle.textContent = 'Tambah Bukti Transaksi';
+        fileSub.textContent = 'Tap untuk pilih foto dari galeri (JPG, PNG, WEBP)';
+        fileChip.textContent = 'Pilih';
+      };
+
+      const applySelectedFile = (f) => {
+        if (!f) { resetFilePicker(); return; }
+        const sizeKb = (f.size / 1024).toFixed(0);
         previewImg.src = URL.createObjectURL(f);
         previewBox.style.display = 'block';
+        fileTitle.textContent = f.name;
+        fileSub.textContent = `${sizeKb} KB • Siap diunggah`;
+        fileChip.textContent = 'Ganti';
+      };
+
+      inpPhoto.addEventListener('change', () => applySelectedFile(inpPhoto.files && inpPhoto.files[0]));
+      removePhotoBtn.addEventListener('click', resetFilePicker);
+
+      ['dragenter', 'dragover'].forEach(ev => {
+        fileDropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          fileDropzone.classList.add('dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        fileDropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          fileDropzone.classList.remove('dragover');
+        });
+      });
+      fileDropzone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        if (!dt || !dt.files || !dt.files[0]) return;
+        inpPhoto.files = dt.files;
+        applySelectedFile(dt.files[0]);
       });
 
       const lb = document.getElementById('lightbox');
@@ -350,7 +479,7 @@
             })
           });
           e.target.reset();
-          previewBox.style.display = 'none';
+          resetFilePicker();
           noteMsg.textContent = 'Terkirim! Menunggu masuk ke Sheet1...';
           setTimeout(loadReviews, 1500);
         } catch (err) {
