@@ -68,7 +68,6 @@
     }
     .star-btn.active { background: rgba(255,122,162,0.35); border-color: var(--accent-2); }
 
-    /* Custom File Picker */
     .file-input-hidden { display: none; }
     .file-dropzone {
       display: flex;
@@ -166,13 +165,15 @@
   <div class="bg-video">
     <video src="bg-nino.mp4" autoplay loop muted playsinline></video>
   </div>
-  <audio id="bgSound" src="bg-nino_1.mp3" autoplay loop preload="auto"></audio>
+  <audio id="bgSound" loop preload="auto">
+    <source src="bg-nino_1.mp3" type="audio/mpeg" />
+  </audio>
 
   <div class="app">
     <div class="card">
       <div class="top">
         <span id="clockWib">Memuat WIB...</span>
-        <button class="btn" id="sfxBtn" type="button">SFX: ON</button>
+        <button class="btn active" id="sfxBtn" type="button">SFX: ON</button>
       </div>
       <div class="profile">
         <img class="avatar" src="kaii.jpg" alt="Kaii Store" />
@@ -257,60 +258,53 @@
       };
       tick(); setInterval(tick, 1000);
 
-      // SFX / Musik background (bg-nino_1.mp3) — langsung coba berputar saat masuk web
+      // SFX ON default: coba langsung putar saat masuk, lalu otomatis putar saat pencet fitur apa pun jika sempat tertahan browser
       const audio = document.getElementById('bgSound');
       const sfxBtn = document.getElementById('sfxBtn');
       audio.loop = true;
 
-      let userMuted = false;
+      let sfxEnabled = true;
 
-      const updateSfxUI = () => {
-        sfxBtn.textContent = !audio.paused && !userMuted ? 'SFX: ON' : 'SFX: OFF';
+      const syncSfxBtn = () => {
+        sfxBtn.textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+        sfxBtn.classList.toggle('active', sfxEnabled);
       };
 
-      const startMusic = async () => {
-        if (userMuted || !audio.paused) {
-          updateSfxUI();
-          return;
+      const ensurePlay = async () => {
+        if (!sfxEnabled) return;
+        if (audio.paused) {
+          try {
+            await audio.play();
+          } catch (_) {
+            // Akan dicoba lagi saat interaksi/fitur berikutnya
+          }
         }
-        try {
-          await audio.play();
-        } catch (_) {
-          // Browser mobile dapat menahan autoplay sampai interaksi pertama
-        }
-        updateSfxUI();
       };
 
       const stopMusic = () => {
         audio.pause();
         audio.currentTime = 0;
-        updateSfxUI();
       };
 
-      startMusic();
+      syncSfxBtn();
+      ensurePlay();
 
-      const unlockOnFirstInteract = (e) => {
-        if (e.target === sfxBtn) return;
-        if (!userMuted && audio.paused) {
-          startMusic();
-        }
-      };
-      document.addEventListener('pointerdown', unlockOnFirstInteract, { once: true });
+      // Setiap pencet fitur apa pun (selain tombol SFX sendiri) akan memutar musik jika belum jalan, tanpa mengulang posisi lagu
+      document.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#sfxBtn')) return;
+        ensurePlay();
+      }, { passive: true });
 
       sfxBtn.addEventListener('click', async () => {
-        if (audio.paused || userMuted) {
-          userMuted = false;
-          try {
-            await audio.play();
-          } catch (_) {
-            sfxBtn.textContent = 'SFX: ERR';
-            return;
-          }
+        if (!sfxEnabled) {
+          sfxEnabled = true;
+          syncSfxBtn();
+          await ensurePlay();
         } else {
-          userMuted = true;
+          sfxEnabled = false;
           audio.pause();
+          syncSfxBtn();
         }
-        updateSfxUI();
       });
 
       window.addEventListener('pagehide', stopMusic);
@@ -318,9 +312,8 @@
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           audio.pause();
-          updateSfxUI();
-        } else if (!userMuted) {
-          startMusic();
+        } else if (sfxEnabled) {
+          ensurePlay();
         }
       });
 
