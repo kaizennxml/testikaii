@@ -259,13 +259,13 @@
     <video src="bg-nino.mp4" autoplay loop muted playsinline></video>
   </div>
   <div class="bg-overlay"></div>
-  <audio id="bgAudio" src="sound.mp3" loop preload="none"></audio>
+  <audio id="bgAudio" src="sound.mp3" loop preload="auto"></audio>
 
   <main class="wrap">
     <section class="card">
       <div class="topbar">
         <span id="wibClock">Memuat WIB...</span>
-        <button id="sfxToggle" class="btn" type="button">SFX: OFF</button>
+        <button id="sfxToggle" class="btn" type="button">SFX: ON</button>
       </div>
 
       <div class="profile-row">
@@ -348,7 +348,8 @@
       followers: 0,
       followed: false,
       followBusy: false,
-      sfxEnabled: false,
+      sfxEnabled: true,
+      audioUnlocked: false,
       calcExpr: ''
     };
 
@@ -359,6 +360,31 @@
       if (!el) return;
       el.textContent = text || '';
       el.style.color = isErr ? '#ff9db8' : 'var(--muted)';
+    }
+
+    function syncSfxButton() {
+      const btn = $('sfxToggle');
+      if (!btn) return;
+      btn.textContent = state.sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+    }
+
+    async function ensureAudioPlaying() {
+      const audio = $('bgAudio');
+      if (!audio || !state.sfxEnabled) return;
+      if (!audio.paused) {
+        state.audioUnlocked = true;
+        return;
+      }
+      try {
+        await audio.play();
+        state.audioUnlocked = true;
+      } catch (_) {}
+    }
+
+    function stopAudio() {
+      const audio = $('bgAudio');
+      if (!audio) return;
+      audio.pause();
     }
 
     function getStoredFollowed() {
@@ -619,27 +645,36 @@
     }
 
     function initSfx() {
-      const audio = $('bgAudio');
       const btn = $('sfxToggle');
-      if (!btn) return;
+      syncSfxButton();
 
-      const sync = () => {
-        btn.textContent = state.sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
-      };
-      sync();
-
-      btn.addEventListener('click', async () => {
-        state.sfxEnabled = !state.sfxEnabled;
-        sync();
-        if (!audio) return;
-        try {
+      if (btn) {
+        btn.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          state.sfxEnabled = !state.sfxEnabled;
+          syncSfxButton();
           if (state.sfxEnabled) {
-            await audio.play();
+            await ensureAudioPlaying();
           } else {
-            audio.pause();
+            stopAudio();
           }
-        } catch (_) {}
+        });
+      }
+
+      document.addEventListener('pointerdown', (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest('#sfxToggle')) return;
+        ensureAudioPlaying();
+      }, { passive: true });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopAudio();
+        } else if (state.sfxEnabled && state.audioUnlocked) {
+          ensureAudioPlaying();
+        }
       });
+
+      window.addEventListener('pagehide', stopAudio);
     }
 
     function initTabs() {
