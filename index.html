@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ulasan Kaii Store — Nino Nakano Edition</title>
+  <style>
+    :root {
+      --bg: #180d14;
+      --glass: rgba(38, 18, 30, 0.78);
+      --border: rgba(255, 194, 214, 0.28);
+      --accent: #ff7aa2;
+      --accent-2: #ffc2d4;
+      --text: #fff5f8;
+      --muted: #e6b8c8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, #3b162a 0%, var(--bg) 72%);
+      padding: 14px 12px 60px;
+      overflow-x: hidden;
+    }
+    .bg-video {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    }
+    .bg-video video {
+      width: 100%; height: 100%; object-fit: cover; opacity: 0.35;
+    }
+    .app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; }
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--accent-2); margin-bottom: 10px; }
+    .profile { display: flex; gap: 12px; align-items: center; }
+    .avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-2); }
+    .title { font-size: 18px; font-weight: 700; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); background: rgba(255,122,162,0.2);
+      color: var(--text); padding: 8px 12px; border-radius: 12px;
+      font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, #ff6b9d, #ff9ebb); color: #210912; border: none; }
+    .btn.active { background: var(--accent); color: #210912; border: none; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; text-align: center; }
+    .stat { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 8px; }
+    .num { font-size: 16px; font-weight: 700; }
+    .lbl { font-size: 11px; color: var(--muted); }
+    .input, .textarea, .select {
+      width: 100%; background: rgba(15,7,12,0.75); border: 1px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 8px;
+    }
+    .textarea { min-height: 82px; resize: vertical; }
+    .stars-pick { display: flex; gap: 6px; margin-top: 8px; }
+    .star-btn {
+      flex: 1; padding: 8px 0; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: #ffd166; font-size: 15px; cursor: pointer;
+    }
+    .star-btn.active { background: rgba(255,122,162,0.35); border-color: var(--accent-2); }
+    .preview-box { margin-top: 8px; display: none; }
+    .preview-box img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .review {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,194,214,0.16);
+      border-radius: 14px; padding: 12px; margin-top: 10px;
+    }
+    .r-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+    .r-stars { color: #ffd166; }
+    .r-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .r-text { font-size: 13px; margin-top: 6px; white-space: pre-wrap; }
+    .r-img { width: 100%; max-height: 210px; object-fit: cover; border-radius: 10px; margin-top: 8px; cursor: zoom-in; }
+    .note { font-size: 12px; color: var(--accent-2); margin-top: 8px; }
+    .lightbox {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.92);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <div class="bg-video">
+    <video src="bg-nino.mp4" autoplay loop muted playsinline></video>
+  </div>
+  <audio id="bgSound" src="bg-nino_1.mp3" autoplay loop preload="auto"></audio>
+
+  <div class="app">
+    <div class="card">
+      <div class="top">
+        <span id="clockWib">Memuat WIB...</span>
+        <button class="btn" id="sfxBtn" type="button">SFX: OFF</button>
+      </div>
+      <div class="profile">
+        <img class="avatar" src="kaii.jpg" alt="Kaii Store" />
+        <div style="flex:1;">
+          <div class="title">Kaii Store</div>
+          <div class="sub">Ulasan &amp; Testimoni Real-Time</div>
+          <div class="actions">
+            <button class="btn btn-primary" id="followBtn" type="button">Ikuti</button>
+            <a class="btn" href="https://wa.me/6281316289415" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="num" id="stCount">0</div><div class="lbl">Ulasan</div></div>
+        <div class="stat"><div class="num" id="stAvg">0.0</div><div class="lbl">Rating</div></div>
+        <div class="stat"><div class="num" id="stFollow">0</div><div class="lbl">Pengikut</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:15px;">Kirim Ulasan</h3>
+      <form id="formReview">
+        <input class="input" id="inpName" type="text" placeholder="Nama kamu" required />
+        <div class="stars-pick" id="starsPick">
+          <button type="button" class="star-btn active" data-v="5">5★</button>
+          <button type="button" class="star-btn" data-v="4">4★</button>
+          <button type="button" class="star-btn" data-v="3">3★</button>
+          <button type="button" class="star-btn" data-v="2">2★</button>
+          <button type="button" class="star-btn" data-v="1">1★</button>
+        </div>
+        <textarea class="textarea" id="inpMsg" placeholder="Tulis ulasan transaksi..." required></textarea>
+        <input class="input" id="inpPhoto" type="file" accept="image/*" />
+        <div class="preview-box" id="previewBox"><img id="previewImg" alt="Preview" /></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:10px;" type="submit" id="btnSubmit">Kirim Ulasan</button>
+        <div class="note" id="noteMsg"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:15px;">Daftar Ulasan</h3>
+        <button class="btn" id="btnRefresh" type="button">Refresh</button>
+      </div>
+      <div class="filters" id="filterBar">
+        <button class="btn active" data-f="all" type="button">Semua</button>
+        <button class="btn" data-f="5" type="button">5★</button>
+        <button class="btn" data-f="photo" type="button">Ada Foto</button>
+      </div>
+      <div id="listReviews"></div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="Zoom" /></div>
+
+  <script>
+    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbw8J-ly-mrsTpT4OOmQ0rivvxnn3yq6KVT-CQCwgvx0dRxbn1JCTD65BMld_uL57VdvWA/exec';
+    const IMGBB_API_KEY = '8c1c8f360796b45bd1446ab25cbd08ae';
+
+    const FALLBACK_REVIEWS = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const clockEl = document.getElementById('clockWib');
+      const tick = () => {
+        clockEl.textContent = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta', weekday: 'short', day: '2-digit', month: 'short',
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        }).format(new Date()) + ' WIB';
+      };
+      tick(); setInterval(tick, 1000);
+
+      // SFX / Musik background (bg-nino_1.mp3)
+      const audio = document.getElementById('bgSound');
+      const sfxBtn = document.getElementById('sfxBtn');
+      audio.loop = true;
+
+      let userMuted = false;
+
+      const updateSfxUI = () => {
+        sfxBtn.textContent = !audio.paused && !userMuted ? 'SFX: ON' : 'SFX: OFF';
+      };
+
+      const startMusic = async () => {
+        if (userMuted || !audio.paused) return;
+        try {
+          await audio.play();
+        } catch (_) {
+          // Menunggu interaksi pertama jika browser memblokir autoplay
+        }
+        updateSfxUI();
+      };
+
+      const stopMusic = () => {
+        audio.pause();
+        audio.currentTime = 0;
+        updateSfxUI();
+      };
+
+      // Coba putar otomatis saat web dibuka
+      startMusic();
+
+      // Jika autoplay diblokir browser, putar pada klik/sentuhan pertama (tidak mengulang jika sudah berputar)
+      const unlockOnFirstInteract = (e) => {
+        if (e.target === sfxBtn) return;
+        if (!userMuted && audio.paused) {
+          startMusic();
+        }
+      };
+      document.addEventListener('pointerdown', unlockOnFirstInteract, { once: true });
+
+      // Tombol SFX ON/OFF manual
+      sfxBtn.addEventListener('click', async () => {
+        if (audio.paused || userMuted) {
+          userMuted = false;
+          try {
+            await audio.play();
+          } catch (_) {
+            sfxBtn.textContent = 'SFX: ERR';
+            return;
+          }
+        } else {
+          userMuted = true;
+          audio.pause();
+        }
+        updateSfxUI();
+      });
+
+      // Hentikan lagu saat menutup/keluar dari halaman
+      window.addEventListener('pagehide', stopMusic);
+      window.addEventListener('beforeunload', stopMusic);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          audio.pause();
+          updateSfxUI();
+        }
+      });
+
+      const followBtn = document.getElementById('followBtn');
+      const stFollow = document.getElementById('stFollow');
+      let following = localStorage.getItem('kaii_follow') === '1';
+      let followers = Number(localStorage.getItem('kaii_followers') || 0);
+      const renderFollow = () => { stFollow.textContent = followers; followBtn.textContent = following ? 'Mengikuti' : 'Ikuti'; };
+      renderFollow();
+      followBtn.addEventListener('click', () => {
+        following = !following;
+        followers = Math.max(0, followers + (following ? 1 : -1));
+        localStorage.setItem('kaii_follow', following ? '1' : '0');
+        localStorage.setItem('kaii_followers', String(followers));
+        renderFollow();
+      });
+
+      let ratingVal = 5;
+      document.getElementById('starsPick').addEventListener('click', (e) => {
+        const b = e.target.closest('.star-btn');
+        if (!b) return;
+        ratingVal = Number(b.dataset.v) || 5;
+        document.querySelectorAll('.star-btn').forEach(x => x.classList.toggle('active', Number(x.dataset.v) === ratingVal));
+      });
+
+      const inpPhoto = document.getElementById('inpPhoto');
+      const previewBox = document.getElementById('previewBox');
+      const previewImg = document.getElementById('previewImg');
+      inpPhoto.addEventListener('change', () => {
+        const f = inpPhoto.files && inpPhoto.files[0];
+        if (!f) { previewBox.style.display = 'none'; return; }
+        previewImg.src = URL.createObjectURL(f);
+        previewBox.style.display = 'block';
+      });
+
+      const lb = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightboxImg');
+      lb.addEventListener('click', () => lb.classList.remove('open'));
+      window.__zoom = (src) => { lbImg.src = src; lb.classList.add('open'); };
+
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      let allReviews = [];
+      let filterMode = 'all';
+
+      const renderList = () => {
+        document.getElementById('stCount').textContent = allReviews.length;
+        const avg = allReviews.length ? (allReviews.reduce((a, b) => a + (Number(b.rating) || 5), 0) / allReviews.length).toFixed(1) : '0.0';
+        document.getElementById('stAvg').textContent = avg;
+
+        const rows = allReviews.filter(r => {
+          if (filterMode === '5') return Number(r.rating) === 5;
+          if (filterMode === 'photo') return Boolean(r.photo);
+          return true;
+        });
+
+        document.getElementById('listReviews').innerHTML = rows.length ? rows.map(r => {
+          const n = Math.min(5, Math.max(1, Number(r.rating) || 5));
+          return `<div class="review">
+            <div class="r-top"><span>${esc(r.name)}</span><span class="r-stars">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span></div>
+            <div class="r-date">${esc(r.date || '')}</div>
+            <div class="r-text">${esc(r.text)}</div>
+            ${r.photo ? `<img class="r-img" src="${esc(r.photo)}" onclick="window.__zoom('${esc(r.photo)}')" alt="Bukti" />` : ''}
+          </div>`;
+        }).join('') : '<div class="note">Tidak ada ulasan untuk filter ini.</div>';
+      };
+
+      const noteMsg = document.getElementById('noteMsg');
+      const loadReviews = async () => {
+        noteMsg.textContent = 'Memuat ulasan...';
+        try {
+          const res = await fetch(SHEET_API_URL, { cache: 'no-store' });
+          const data = await res.json();
+          allReviews = Array.isArray(data) ? data : FALLBACK_REVIEWS;
+          noteMsg.textContent = '';
+        } catch (_) {
+          allReviews = FALLBACK_REVIEWS;
+          noteMsg.textContent = 'Menampilkan contoh lokal (cek koneksi/CORS Sheets).';
+        }
+        renderList();
+      };
+
+      document.getElementById('filterBar').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-f]');
+        if (!b) return;
+        filterMode = b.dataset.f;
+        document.querySelectorAll('#filterBar button').forEach(x => x.classList.toggle('active', x === b));
+        renderList();
+      });
+
+      document.getElementById('formReview').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btnSubmit');
+        btn.disabled = true;
+        noteMsg.textContent = 'Mengirim...';
+        try {
+          let photoUrl = '';
+          const file = inpPhoto.files && inpPhoto.files[0];
+          if (file) {
+            if (!IMGBB_API_KEY || IMGBB_API_KEY.startsWith('TEMPEL_')) throw new Error('Isi IMGBB_API_KEY dulu.');
+            const fd = new FormData();
+            fd.append('image', file);
+            const up = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY)}`, { method: 'POST', body: fd });
+            const uj = await up.json();
+            if (!uj.success) throw new Error('Upload foto ImgBB gagal.');
+            photoUrl = uj.data.display_url || uj.data.url || '';
+          }
+          await fetch(SHEET_API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              name: document.getElementById('inpName').value.trim(),
+              rating: ratingVal,
+              text: document.getElementById('inpMsg').value.trim(),
+              photo: photoUrl
+            })
+          });
+          e.target.reset();
+          previewBox.style.display = 'none';
+          noteMsg.textContent = 'Terkirim! Menunggu masuk ke Sheet1...';
+          setTimeout(loadReviews, 1500);
+        } catch (err) {
+          noteMsg.textContent = err.message || 'Gagal mengirim.';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('btnRefresh').addEventListener('click', loadReviews);
+      loadReviews();
+    });
+  </script>
+</body>
+</html>
